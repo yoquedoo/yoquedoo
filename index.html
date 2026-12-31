@@ -3224,6 +3224,7 @@ function commentsBlockHTML(kind,id,list){
 
 /* ---------- post card ---------- */
 function postHTML(p){
+  if(p&&typeof p.text==="string"&&p.text.indexOf("🧩YQ2:")===0)return "";
   var bp=parseBingoPost(p);
   if(bp)return bingoPostCardHTML(p,bp);
   var lp=parseLivePost(p);
@@ -3455,7 +3456,7 @@ function videosViewHTML(){
   h+=connBannerHTML();
   var items=[];
   S.data.posts.forEach(function(p){
-    if(!isVideoUrl(p.photo_url)||!safeUrl(p.photo_url))return;
+    if(!isVideoUrl(p.photo_url)||!safeUrl(p.photo_url)||isMarkerPost(p))return;
     var tag=videoTagOf(p.text);
     if(tag&&tag!==kind)return;
     var mine=S.me&&p.author_id===S.me.id;
@@ -3626,7 +3627,7 @@ function profileViewHTML(){
   var p=S.me;
   var created=S.data.activities.filter(function(a){return a.owner_id===p.id});
   var joinedIds=S.data.attendees.filter(function(a){return a.user_id===p.id}).map(function(a){return a.activity_id});
-  var myPosts=S.data.posts.filter(function(x){return x.author_id===p.id&&!isStoryPost(x)});
+  var myPosts=S.data.posts.filter(function(x){return x.author_id===p.id&&visiblePost(x)});
   var myPostIds=myPosts.map(function(x){return x.id});
   var likes=S.data.likes.filter(function(l){return myPostIds.indexOf(l.post_id)>=0}).length;
   var avLarge=S.avatarPreview
@@ -3800,7 +3801,7 @@ function activityModalHTML(a){
 function personModalHTML(p){
   var created=S.data.activities.filter(function(a){return a.owner_id===p.id});
   var joinedIds=S.data.attendees.filter(function(a){return a.user_id===p.id}).map(function(a){return a.activity_id});
-  var posts=S.data.posts.filter(function(x){return x.author_id===p.id&&!isStoryPost(x)}).length;
+  var posts=S.data.posts.filter(function(x){return x.author_id===p.id&&visiblePost(x)}).length;
   var since=p.created_at?new Date(p.created_at).toLocaleDateString(S.lang==="es"?"es-ES":"en-GB",{month:"long",year:"numeric"}):"";
   var acts=S.data.activities.filter(function(a){return a.owner_id===p.id||joinedIds.indexOf(a.id)>=0}).slice(0,6);
   var body='<div class="center">'+avatarOnlineHTML(p,"l")
@@ -8798,7 +8799,7 @@ window.addEventListener("pagehide",function(){
 function buildAlerts(){
   if(!S.me)return [];
   var items=[],myPostIds={},myActIds={};
-  S.data.posts.forEach(function(p){if(p.author_id===S.me.id&&!isStoryPost(p))myPostIds[p.id]=p});
+  S.data.posts.forEach(function(p){if(p.author_id===S.me.id&&visiblePost(p))myPostIds[p.id]=p});
   S.data.activities.forEach(function(a){if(a.owner_id===S.me.id)myActIds[a.id]=a});
   S.data.likes.forEach(function(l){
     if(l.user_id!==S.me.id&&myPostIds[l.post_id])
@@ -9215,7 +9216,10 @@ function parseMarker(p){
   if(!p||typeof p.text!=="string"||p.text.indexOf(YQ2_PREFIX)!==0)return null;
   try{var m=JSON.parse(p.text.slice(YQ2_PREFIX.length));return m&&m.type?m:null}catch(e){return null}
 }
-function isMarkerPost(p){return !!parseMarker(p)}
+var ADMIN_MARKER_TYPES={role:1,vip_redeem:1,ban:1,ban_req:1,hide:1,warn:1,report:1,report_status:1,block_req:1,block_decision:1};
+function isInternalPost(p){return !!(p&&typeof p.text==="string"&&p.text.indexOf(YQ2_PREFIX)===0)}
+function isAdminMarkerPost(p){var m=parseMarker(p);return isInternalPost(p)&&(!m||!!ADMIN_MARKER_TYPES[m.type])}
+function isMarkerPost(p){return isInternalPost(p)}
 function markers(type){
   return S.data.posts.filter(function(p){var m=parseMarker(p);return m&&(!type||m.type===type)})
     .map(function(p){var m=parseMarker(p);m._id=p.id;m._author=p.author_id;m._when=p.created_at;m._photo=p.photo_url||"";return m})
@@ -9374,7 +9378,7 @@ function isBlockedForMe(uid){
   return !!(S.me&&uid&&approvedBlocksFor(S.me.id)[uid]);
 }
 function visiblePost(p){
-  if(!p||isMarkerPost(p)||isStoryPost(p))return false;
+  if(!p||isMarkerPost(p)||isAdminMarkerPost(p)||isStoryPost(p))return false;
   if(parseLivePost(p)||parseBingoPost(p))return true;
   var rec=recordingMeta(p);
   if(rec&&rec.expires&&rec.expires<=Date.now()&&!(S.me&&p.author_id===S.me.id)&&!canMod())return false;
@@ -9428,7 +9432,9 @@ function recordingMeta(p){
   try{return JSON.parse(decodeURIComponent(m[1]))}catch(e){return null}
 }
 function cleanPostText(text){
-  return String(text||"").replace(/\s*\[\[(?:YQREC|YQE1):[^\]]+\]\]\s*/g,"").trim();
+  var out=String(text||"");
+  if(out.indexOf(YQ2_PREFIX)===0)return "";
+  return out.replace(/\s*\[\[(?:YQREC|YQE1|YQ1|YQGEO):[^\]]+\]\]\s*/g,"").trim();
 }
 function postEdited(p){return /\[\[YQE1:/.test(String((p&&p.text)||""))}
 function postSuffixes(text){
@@ -10496,7 +10502,7 @@ function modPanelHTML(){
     }
   }else if(tab==="hidden"){
     var hidden=[];
-    S.data.posts.forEach(function(p){if(hiddenState("post",p.id))hidden.push({kind:"post",id:p.id,text:cleanPostText(p.text),author:p.author_id})});
+    S.data.posts.forEach(function(p){if(!isMarkerPost(p)&&hiddenState("post",p.id))hidden.push({kind:"post",id:p.id,text:cleanPostText(p.text),author:p.author_id})});
     S.data.comments.forEach(function(c){if(hiddenState("comment",c.id))hidden.push({kind:"comment",id:c.id,text:c.text,author:c.author_id})});
     body+=hidden.length?hidden.map(function(x){
       var p=profileById(x.author);
