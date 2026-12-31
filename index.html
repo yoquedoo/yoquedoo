@@ -1094,8 +1094,13 @@ html{background:#c026d3}
 body{background:linear-gradient(165deg,#9333ea 0%,#c026d3 26%,#ec4899 52%,#fb7185 74%,#f97316 100%) fixed;
   padding-bottom:calc(var(--bottom-nav-h) + 76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 :root[data-theme="dark"] body{background:linear-gradient(165deg,#1b1038,#3b1454 45%,#4a1d3f 75%,#4a2418) fixed}
-header.top{background:transparent;box-shadow:none;color:#fff}
-:root[data-theme="dark"] header.top{background:rgba(27,16,56,.92)}
+/* Cabecera opaca (Pablo, 31-12: «no la pongas transparente»): al hacer
+   scroll no se ve el contenido a través; degradado violeta-rosa-naranja
+   sólido como la maqueta, con sombra para separarla del muro. */
+header.top{background:linear-gradient(120deg,#7c3aed 0%,#a21caf 38%,#db2777 68%,#f97316 100%);
+  box-shadow:0 8px 24px rgba(88,28,135,.35);color:#fff}
+:root[data-theme="dark"] header.top{background:linear-gradient(120deg,#2a1656 0%,#3b1454 45%,#571c46 75%,#6b2d12 100%);
+  box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .top-in{padding:10px 12px 4px;gap:6px}
 .brand{gap:7px;padding:0}
 .brand .logo{width:40px;height:40px;border-radius:11px}
@@ -9688,22 +9693,50 @@ function uploadCover(file){
     return postMarker({type:"cover"},url);
   }),t("okProfile"));
 }
-function socialButtonsHTML(){
-  return '<div class="social-list" aria-label="'+esc(t("socialContinue"))+'">'
-    +'<label class="accept-row" style="margin-top:0"><input type="checkbox" id="social-age" data-preserve-check="social-age"><span>'+esc(t("socialAge"))+'</span></label>'
-    +'<button type="button" class="social-btn" data-action="oauth" data-provider="google"><span class="soc-g">G</span>'+esc(t("socialContinue"))+' Google</button>'
-    +'<button type="button" class="social-btn" data-action="oauth" data-provider="facebook"><span class="soc-f">f</span>'+esc(t("socialContinue"))+' Facebook</button>'
-    +'<button type="button" class="social-btn" data-action="oauth" data-provider="twitter"><span class="soc-x">𝕏</span>'+esc(t("socialContinue"))+' X</button>'
-    +(S.oauthError?'<div class="err" role="alert">'+esc(S.oauthError)+'</div>':"")
-    +'</div>';
-}
+/* Acceso social (Google/Facebook/X) retirado de la pantalla de acceso
+   a petición de Pablo el 31-12-2026 mientras no esté configurado en
+   los paneles de desarrollador + Supabase. Queda solo correo y
+   contraseña con recuperación. Para reactivarlo, restaurar aquí los
+   botones social-btn con data-action="oauth". */
+function socialButtonsHTML(){return "";}
 var origAuthViewHTML=authViewHTML;
 authViewHTML=function(){
   var h=origAuthViewHTML();
   if(S.loading)h=h.replace('</form>','</form><div class="note" role="status">'+esc(t("loading"))+'</div>');
-  h=h.replace('<p class="center" style="margin-top:14px">',socialButtonsHTML()+'<p class="center" style="margin-top:14px">');
+  if(S.authMode!=="register"){
+    var forgot='<p class="center" style="margin-top:6px"><button type="button" data-action="recover-password" style="border:0;background:none;font-weight:900;color:var(--brand);padding:8px;min-height:40px">'
+      +(S.lang==="es"?"¿Olvidaste tu contraseña?":"Forgot your password?")+'</button></p>';
+    h=h.replace('<p class="center" style="margin-top:14px">',forgot+'<p class="center" style="margin-top:14px">');
+  }
   return h;
 };
+function recoverPassword(){
+  var input=document.getElementById("a-email");
+  var email=input?String(input.value||"").trim():"";
+  var es=S.lang==="es";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    S.authError=es?"Escribe tu correo arriba y pulsa otra vez «¿Olvidaste tu contraseña?»."
+                  :"Type your email above and tap “Forgot your password?” again.";
+    S.authNote="";render();return;
+  }
+  S.authError="";S.busy=true;render();
+  var redirect=window.location.origin+window.location.pathname;
+  req("POST","/auth/v1/recover?redirect_to="+encodeURIComponent(redirect),{email:email})
+  .then(function(){
+    S.busy=false;
+    S.authNote=es?"Te hemos enviado un correo para poner una contraseña nueva. Mira también en spam."
+                 :"We sent you an email to set a new password. Check spam too.";
+    render();
+  }).catch(function(e){
+    S.busy=false;S.authError=errMsg(e)+(e&&e.detail?" ("+e.detail+")":"");render();
+  });
+}
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest&&ev.target.closest('[data-action="recover-password"]');
+  if(!el)return;
+  ev.preventDefault();ev.stopPropagation();
+  recoverPassword();
+});
 function ageGateHTML(){
   return '<div class="wrap"><div class="card age-gate"><span class="age-badge"><b>18+</b>'+esc(t("adultsOnly"))+'</span>'
     +'<h2 style="font-weight:900;font-size:1.45rem;margin-top:14px">'+esc(t("ageGateTitle"))+'</h2>'
@@ -9738,6 +9771,7 @@ function handleOAuthCallback(){
     return;
   }
   if(params.access_token){
+    if(params.type==="recovery")storageSet("yq-password-recovery","1");
     var payload={};
     try{payload=JSON.parse(atob(params.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))}catch(e){}
     S.pendingSession={access_token:params.access_token,refresh_token:params.refresh_token||"",
@@ -9757,7 +9791,22 @@ afterLogin=function(session,fallbackName,fallbackCity){
     return Promise.resolve();
   }
   S.ageGate=false;S.pendingSession=null;
-  return origAfterLogin(session,fallbackName,fallbackCity);
+  return origAfterLogin(session,fallbackName,fallbackCity).then(function(){
+    if(storageGet("yq-password-recovery")==="1"){
+      storageSet("yq-password-recovery","");
+      var es=S.lang==="es";
+      var np=window.prompt(es?"Pon tu contraseña nueva (mínimo 6 caracteres):"
+                             :"Set your new password (at least 6 characters):","");
+      if(np&&np.length>=6){
+        return req("PUT","/auth/v1/user",{password:np}).then(function(){
+          toast(es?"Contraseña cambiada. Ya puedes entrar con ella."
+                  :"Password changed. You can sign in with it now.");
+        }).catch(function(e){toast(errMsg(e))});
+      }
+      toast(es?"No se cambió la contraseña. Puedes pedir otro correo de recuperación."
+              :"Password not changed. You can request another recovery email.");
+    }
+  });
 };
 var origMenuModalHTML=menuModalHTML;
 menuModalHTML=function(){
