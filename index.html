@@ -1415,6 +1415,10 @@ body.music-on #mia-btn{bottom:calc(var(--bottom-nav-h) + 108px + max(env(safe-ar
   background:rgba(255,255,255,.08);
   border-color:rgba(255,255,255,.12);
 }
+.direct-screen{margin-bottom:16px}
+.direct-screen .modal-head h2{font-size:1.35rem}
+.direct-screen .admin-row{overflow-wrap:anywhere}
+@media(max-width:700px){.direct-screen{padding:16px 14px}}
 </style>
 </head>
 <body>
@@ -10973,6 +10977,136 @@ activityMeta=function(a){
   if(m){meta.lat=Number(m[1]);meta.lon=Number(m[2])}
   return meta;
 };
+
+
+/* ---------- navegación directa (pedido de Pablo, 31-12-2026) ----------
+   Al dar una orden en el menú (Panel del creador, modo oscuro, perfil,
+   quedadas, mensajes…) se pasa DIRECTAMENTE a esa pantalla: el menú se
+   cierra, la página sube arriba y no hay que darle atrás para ver si se
+   entró. Panel del creador, panel de moderación y puntos dejan de ser
+   ventanas modales sobre el muro y son pantallas propias, con la
+   cabecera y la barra inferior utilizables. */
+function directScreenHTML(title,body){
+  return '<section class="card direct-screen" aria-label="'+esc(title)+'">'
+    +'<div class="modal-head"><h2>'+esc(title)+'</h2></div>'+body+'</section>';
+}
+function panelScreenHTML(){
+  var origWrap=modalWrap;
+  modalWrap=function(title,body){return directScreenHTML(title,body)};
+  try{
+    if(S.view==="creator-panel")return creatorPanelHTML();
+    if(S.view==="mod-panel")return modPanelHTML();
+    if(S.view==="points")return directScreenHTML(t("pointsHistory"),
+      pointsHTML(S.me.id,true)+ledgerHTML(S.me.id));
+  }finally{modalWrap=origWrap}
+  return "";
+}
+var origRenderDirect=render;
+render=function(){
+  origRenderDirect();
+  if(!S.me||["creator-panel","mod-panel","points"].indexOf(S.view)<0)return;
+  var cols=document.querySelector("#app .cols");
+  if(!cols)return;
+  /* fuera lo que hubiera en la columna central; queda la columna
+     izquierda de escritorio y la pantalla pedida */
+  Array.prototype.slice.call(cols.children).forEach(function(ch){
+    if(!ch.classList.contains("col-left"))ch.remove();
+  });
+  var holder=document.createElement("div");
+  holder.innerHTML=panelScreenHTML();
+  while(holder.firstChild)cols.appendChild(holder.firstChild);
+};
+function goDirect(view){
+  S.view=view;S.modal=null;S.picker=null;
+  if(view==="messages")S.openThread=null;
+  render();window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+function modalTopDirect(){
+  render();
+  var m=document.querySelector(".modal");if(m)m.scrollTop=0;
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest&&ev.target.closest("[data-action]");
+  if(!el)return;
+  var action=el.getAttribute("data-action");
+  var inModal=!!(el.closest&&el.closest(".modal"));
+  function stop(){ev.preventDefault();ev.stopPropagation()}
+  if(action==="go"){
+    var dest=el.getAttribute("data-view");
+    if(!dest)return;
+    stop();
+    if(!S.me&&dest!=="wall"&&dest!=="music"&&dest!=="live"){needLogin();return}
+    goDirect(dest);return;
+  }
+  if(action==="creator-panel"){
+    stop();if(myRole().creator)goDirect("creator-panel");return;
+  }
+  if(action==="mod-panel"){
+    stop();if(canMod())goDirect("mod-panel");return;
+  }
+  if(action==="points-history"){
+    stop();if(S.me)goDirect("points");return;
+  }
+  if(action==="panel-tab"){
+    stop();S.panelTab=el.getAttribute("data-tab");render();window.scrollTo({top:0,left:0,behavior:'instant'});return;
+  }
+  if(action==="mod-tab"){
+    stop();S.modTab=el.getAttribute("data-tab");render();window.scrollTo({top:0,left:0,behavior:'instant'});return;
+  }
+  if(action==="people-tab"){
+    stop();S.peopleTab=el.getAttribute("data-tab");render();window.scrollTo({top:0,left:0,behavior:'instant'});return;
+  }
+  if(action==="theme-set"){
+    stop();setTheme(el.getAttribute("data-theme")||"auto");
+    if(inModal){S.modal=null;render();window.scrollTo({top:0,left:0,behavior:'instant'})}
+    else render();
+    return;
+  }
+  if(action==="lang"){
+    stop();S.lang=el.getAttribute("data-lang");
+    if(inModal){S.modal=null;render();window.scrollTo({top:0,left:0,behavior:'instant'})}
+    else render();
+    return;
+  }
+  if(action==="toggle-hidden"&&inModal){
+    stop();setHiddenMode(!!el.checked);
+    S.modal=null;render();window.scrollTo({top:0,left:0,behavior:'instant'});return;
+  }
+  if(action==="menu-open"){
+    stop();S.modal={type:"menu"};modalTopDirect();return;
+  }
+  if(action==="brave-open"){
+    stop();S.modal={type:"brave"};modalTopDirect();
+    var bq=$("#brave-q");if(bq)bq.focus();return;
+  }
+  if(action==="search-users"){
+    stop();S.modal={type:"search-users"};modalTopDirect();
+    var su=$("#user-search");if(su)su.focus();return;
+  }
+  if(action==="alerts-open"){
+    stop();if(!S.me){needLogin();return}
+    S.modal={type:"alerts"};
+    S.alertsSeen=Date.now();storageSet("yoquedoo-alerts-seen-v1",String(S.alertsSeen));
+    if(S.me)storageSet("yoquedoo-alerts-seen-"+S.me.id,String(Date.now()));
+    modalTopDirect();return;
+  }
+  if(action==="mia-open"){
+    stop();S.modal={type:"mia"};modalTopDirect();
+    var mi=$("#mia-input");if(mi)mi.focus();return;
+  }
+  if(action==="open-rules"&&inModal){
+    /* normas desde el menú: pantalla directa, sin volver al menú */
+    stop();S.modal={type:"rules"};modalTopDirect();return;
+  }
+  if(action==="refresh"&&inModal){
+    stop();S.modal=null;render();window.scrollTo({top:0,left:0,behavior:'instant'});
+    toast(t("loading"));refreshData(false);return;
+  }
+  if(action==="install-app"&&inModal&&!deferredInstall){
+    stop();S.modal={type:"install"};modalTopDirect();return;
+  }
+},true);
 
 /* ---------- preferencias guardadas en este dispositivo ---------- */
 S.theme=storageGet("yoquedoo-theme-v1")||"light";
