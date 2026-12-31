@@ -1073,7 +1073,9 @@ body.music-on #mia-btn{bottom:calc(var(--bottom-nav-h) + 154px + max(env(safe-ar
 .attendance-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 .attendance-list label{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px;font-weight:900}
 .star-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
-.star-btn{border:0;background:transparent;font-size:1.75rem;min-width:46px;min-height:46px;border-radius:12px;color:#d1d5db}
+.star-btn{border:0;background:transparent;font-size:1.75rem;min-width:52px;min-height:52px;border-radius:12px;color:#d1d5db;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:2;-webkit-tap-highlight-color:transparent}
+.rating-box{position:relative;z-index:1}
+.star-btn:active{transform:scale(1.15)}
 .star-btn.on{color:#f59e0b;text-shadow:0 2px 8px rgba(245,158,11,.45)}
 .meetup-code{display:inline-flex;gap:7px;align-items:center;background:#111827;color:#fff;border-radius:999px;padding:8px 12px;font-weight:900;letter-spacing:.08em;margin-top:9px}
 .cancelled-tag{background:#fee2e2;color:#991b1b;border-radius:999px;padding:4px 10px;font-weight:900;font-size:.78rem}
@@ -9720,7 +9722,7 @@ function pointsEntriesFor(uid){
             reason:(S.lang==="es"?"No apareciste en tu quedada «":"You did not show up to your meetup “")+a.title+"»"});
         }else{
           if(success)successful++;
-          var ratings=ratingsOf(a.id).filter(function(r){return present.indexOf(r._author)>=0});
+          var ratings=ratingsOf(a.id).filter(function(r){return present.indexOf(r._author)>=0||(r._author===a.owner_id&&att.organizerPresent!==false)});
           if(ratings.length){
             var avg=ratings.reduce(function(n,r){return n+Number(r.stars||0)},0)/ratings.length;
             var bonus=success?Math.floor(successful/5):0;
@@ -10355,17 +10357,24 @@ function attendanceRatingHTML(a){
       +'<button class="btn primary block" type="submit" style="margin-top:12px">'+esc(t("saveAttendance"))+'</button></form>';
   }
   if(start&&start.getTime()<=now&&start.getTime()+7*86400000>=now){
-    var ratings=ratingsOf(a.id).filter(function(r){return present.indexOf(r._author)>=0});
+    var presentEff=present.slice();
+    if(att&&att.organizerPresent!==false&&presentEff.indexOf(a.owner_id)<0)presentEff.push(a.owner_id);
+    var ratings=ratingsOf(a.id).filter(function(r){return presentEff.indexOf(r._author)>=0});
     var avg=ratings.length?ratings.reduce(function(n,r){return n+Number(r.stars||0)},0)/ratings.length:0;
-    var mine=S.me?ratings.filter(function(r){return r._author===S.me.id})[0]:null;
+    var mine=S.me?ratingsOf(a.id).filter(function(r){return r._author===S.me.id})[0]:null;
+    var signedUp=S.me&&atts.some(function(x){return x.user_id===S.me.id});
+    var canRate=S.me&&(presentEff.indexOf(S.me.id)>=0||signedUp||a.owner_id===S.me.id);
     h+='<div class="rating-box"><h3 class="section-title">'+ic("trophy")+esc(t("rateMeetup"))+(avg?' · '+avg.toFixed(1)+'★ ('+ratings.length+')':"")+'</h3>'
       +'<p class="muted small" style="font-weight:900">'+esc(t("rateHint"))+'</p>';
-    if(S.me&&present.indexOf(S.me.id)>=0){
+    if(canRate){
       h+='<div class="star-row" role="group" aria-label="'+esc(t("rateMeetup"))+'">'
         +[1,2,3,4,5].map(function(n){
           return '<button type="button" class="star-btn'+(mine&&Number(mine.stars)>=n?" on":"")+'" data-action="rate-meetup" data-id="'+a.id+'" data-stars="'+n+'" aria-label="'+n+'★">★</button>';
         }).join("")+'</div>'
-        +(mine?'<p class="muted small" style="font-weight:900">'+esc(t("yourRating"))+': '+mine.stars+'★</p>':"");
+        +(mine?'<p class="muted small" style="font-weight:900">'+esc(t("yourRating"))+': '+mine.stars+'★</p>':"")
+        +(presentEff.indexOf(S.me.id)<0?'<p class="muted small" style="font-weight:900;margin-top:6px">'+(S.lang==="es"?"Puedes calificar ya; contará cuando el organizador confirme tu asistencia.":"You can rate now; it will count once the organizer confirms your attendance.")+'</p>':"");
+    }else{
+      h+='<p class="muted small" style="font-weight:900;margin-top:6px">'+(S.lang==="es"?"Solo pueden calificar el organizador y las personas apuntadas a la quedada.":"Only the organizer and people signed up for the meetup can rate it.")+'</p>';
     }
     h+='</div>';
   }
@@ -11067,7 +11076,7 @@ document.addEventListener("click",function(ev){
   }
   if(action==="rate-meetup"){
     stop();if(guardBanned())return;
-    markerBusy({type:"rating",activityId:id,stars:Number(el.getAttribute("data-stars"))||5},"");return;
+    markerBusy({type:"rating",activityId:id,stars:Number(el.getAttribute("data-stars"))||5},t("yourRating")+": "+(Number(el.getAttribute("data-stars"))||5)+"★");return;
   }
   if(action==="claim-spot"){
     stop();if(guardBanned()||guardPoints(false))return;
