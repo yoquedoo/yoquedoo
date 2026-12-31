@@ -1251,6 +1251,168 @@ body.music-on #mia-btn{bottom:calc(var(--bottom-nav-h) + 108px + max(env(safe-ar
 .stories-row{gap:11px}.story-item{gap:3px}
 
 #live-stage{z-index:130}
+
+/* ---------- historias atractivas (31-12-2026, a petición de Pablo) ---------- */
+.stories-card{background:transparent;border:0;box-shadow:none;padding:4px 0 2px;color:#fff}
+.stories-row{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 8px;scrollbar-width:none;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.stories-row::-webkit-scrollbar{display:none}
+.story-item{width:76px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:none;border:0;color:#fff;padding:0;cursor:pointer;scroll-snap-align:start;
+  -webkit-tap-highlight-color:transparent}
+.story-item:active .story-ring{transform:scale(.94)}
+.story-ring{width:72px;height:72px;border-radius:50%;padding:3.5px;position:relative;display:grid;place-items:center;
+  background:linear-gradient(45deg,#7c3aed 0%,#c026d3 32%,#ec4899 58%,#f97316 100%);
+  box-shadow:0 10px 24px rgba(88,28,135,.45),0 0 0 1px rgba(255,255,255,.25) inset;
+  transition:transform .15s ease}
+.story-ring img,.story-ring .av{width:100%!important;height:100%!important;border-radius:50%;
+  border:3px solid #fff;object-fit:cover;display:grid;place-items:center;
+  font-size:1.35rem;font-weight:900;color:#fff}
+.story-ring .story-plus{position:absolute;right:-2px;bottom:-2px;width:27px;height:27px;border-radius:50%;
+  background:linear-gradient(140deg,#fb923c,#ec4899);color:#fff;display:grid;place-items:center;
+  border:2.5px solid #fff;font-size:1.15rem;font-weight:900;line-height:1;
+  box-shadow:0 5px 14px rgba(190,24,93,.55)}
+.story-count{position:absolute;top:-3px;right:-3px;min-width:23px;height:23px;padding:0 6px;border-radius:999px;
+  background:#fff;color:#be185d;display:grid;place-items:center;font-size:.72rem;font-weight:900;
+  border:2px solid #f9a8d4;box-shadow:0 4px 10px rgba(88,28,135,.35)}
+.story-name{max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+  font-size:.8rem;font-weight:800;line-height:1.15;color:#fff;text-shadow:0 1px 5px rgba(59,7,100,.65)}
+.story-time{display:block;font-size:.66rem;font-weight:700;color:rgba(255,255,255,.88);
+  text-shadow:0 1px 4px rgba(59,7,100,.6);margin-top:-3px}
+/* ya vista: anillo grisáceo y foto atenuada, como en Instagram */
+.story-item.seen .story-ring{background:linear-gradient(45deg,rgba(255,255,255,.55),rgba(255,255,255,.35));
+  box-shadow:0 6px 16px rgba(88,28,135,.28)}
+.story-item.seen .story-ring img,.story-item.seen .story-ring .av{opacity:.72}
+.story-item.seen .story-name{opacity:.82}
+.story-item.seen .story-count{background:rgba(255,255,255,.85);color:#6b7280;border-color:rgba(255,255,255,.6)}
+/* tu historia: anillo fino blanco para que el + sea el protagonista */
+.story-item.mine .story-ring{background:linear-gradient(45deg,rgba(255,255,255,.95),rgba(255,255,255,.55));
+  box-shadow:0 10px 24px rgba(88,28,135,.40)}
+.story-item.mine.has-story .story-ring{background:linear-gradient(45deg,#7c3aed,#ec4899 58%,#f97316)}
+@media(max-width:370px){.story-item{width:72px}.story-ring{width:66px;height:66px}.stories-row{gap:12px}}
+
+/* ---------- corrección móvil 31-12-2026 (captura real de Pablo) ----------
+   Historias ovaladas, «Yoquedoo» cortado por Brave, Publicar fuera de la
+   tarjeta y etiquetas de la barra inferior cortadas. Causa del óvalo: el
+   avatar de creador va envuelto en .av-wrap y la foto vertical estiraba
+   el anillo. Aquí el anillo manda: cuadrado fijo y foto recortada. */
+.story-item{flex:0 0 auto}
+.story-ring{width:72px;height:72px;aspect-ratio:1/1;flex:0 0 72px;overflow:visible}
+.story-ring .av-wrap{width:100%;height:100%;aspect-ratio:1/1;display:block}
+.story-ring img.av,.story-ring .av{width:100%!important;height:100%!important;
+  aspect-ratio:1/1;object-fit:cover;border-radius:50%;max-width:none}
+.story-ring .creator-stars{display:none}
+@media(max-width:370px){.story-ring{width:66px;height:66px;flex-basis:66px}}
+/* cabecera: nombre entero y acciones sin taparse en pantallas estrechas */
+.top-in{flex-wrap:nowrap}
+.brand{flex:0 1 auto;min-width:0}
+.brand>span{min-width:0}
+.brand-name{white-space:nowrap}
+.top-actions{flex:0 0 auto}
+@media(max-width:560px){
+  .top-in{padding:8px 8px 4px;gap:4px}
+  .brand{gap:6px}
+  .brand .logo{width:34px;height:34px;border-radius:10px}
+  .brand-name{font-size:1.22rem}
+  .top-actions{gap:4px}
+  .icon-btn{width:32px;height:32px}
+  .icon-btn .ic{width:18px;height:18px}
+  .brave-btn{height:32px;padding:0 8px;font-size:.8rem;gap:4px}
+  .brave-btn .ic{width:15px;height:15px}
+}
+@media(max-width:380px){
+  .brand .logo{width:32px;height:32px}
+  .brand-name{font-size:1.14rem}
+  .brave-btn{padding:0 7px;font-size:.78rem}
+}
+/* publicar: las cuatro piezas enteras dentro de la tarjeta */
+.composer-actions{grid-template-columns:54px 54px 66px minmax(0,1fr);gap:5px}
+.composer-action{min-width:0}
+.composer-publish{min-width:0;width:100%;padding:10px 4px;font-size:.92rem;gap:5px;white-space:nowrap}
+.composer-publish .ic{width:17px;height:17px;flex:none}
+@media(max-width:380px){
+  .composer-actions{grid-template-columns:50px 50px 62px minmax(0,1fr);gap:4px}
+  .composer-action{font-size:.76rem}
+  .composer-action .ca-ic{width:40px;height:40px}
+  .composer-publish{font-size:.88rem}
+}
+/* barra inferior: iconos y etiquetas completos, hueco seguro abajo */
+:root{--bottom-nav-h:74px}
+.bottom-nav{padding:5px 6px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottom-nav button{min-height:56px;padding:4px 1px 2px;gap:3px;line-height:1.1}
+.bottom-nav button span{white-space:nowrap;overflow:visible;line-height:1.15;padding-bottom:1px}
+.bottom-nav button.on::after{bottom:0}
+
+/* ---------- muro suave (31-12-2026, a petición de Pablo) ----------
+   Las publicaciones ya no son bloques de blanco puro sobre el degradado:
+   fondo cálido y translúcido, borde discreto y sombra más suave. El
+   compositor usa el mismo criterio, un punto más opaco para que se
+   distinga como zona de acción. Historias y cabecera no se tocan. */
+.post-card,.composer-card{
+  background:linear-gradient(145deg,rgba(255,237,224,.86) 0%,rgba(255,226,238,.82) 48%,rgba(237,229,255,.85) 100%);
+  border:1px solid rgba(255,255,255,.38);
+  box-shadow:0 8px 24px rgba(88,28,135,.12),inset 0 1px 0 rgba(255,255,255,.32);
+  -webkit-backdrop-filter:blur(14px) saturate(1.08);
+  backdrop-filter:blur(14px) saturate(1.08);
+}
+.composer-card{
+  background:linear-gradient(145deg,rgba(255,243,232,.91) 0%,rgba(255,233,243,.88) 52%,rgba(242,236,255,.90) 100%);
+}
+.post-card .post-text{color:#29224d}
+.post-card .muted,.post-card .post-actions button{color:#625b7c}
+.post-card .post-photo,.post-card .post-gif,.post-card video{
+  box-shadow:0 6px 18px rgba(88,28,135,.13);
+}
+.post-card .comment .bubble,.post-card .link-preview,.post-card .chip,
+.post-card .attendance-box,.post-card .rating-box,.post-card .waitlist-box{
+  background:rgba(255,255,255,.38);
+  border-color:rgba(124,58,237,.14);
+}
+.post-card .reaction-btn{
+  background:rgba(255,247,237,.52);
+  border-color:rgba(249,115,22,.16);
+  box-shadow:none;
+}
+.post-card .post-actions button:hover{background:rgba(255,255,255,.42)}
+.composer-card .composer-field .rich-input{
+  background:rgba(255,255,255,.50);
+  border-color:rgba(124,58,237,.14);
+  color:#332b55;
+}
+.composer-card .composer-secondary .btn,
+.composer-card .composer-secondary button{
+  background:rgba(255,255,255,.42);
+  border-color:rgba(124,58,237,.14);
+  box-shadow:none;
+  color:#6d28d9;
+}
+.post-card .x-btn{background:rgba(255,255,255,.42);color:#625b7c}
+:root[data-theme="dark"] .post-card,
+:root[data-theme="dark"] .composer-card{
+  background:linear-gradient(145deg,rgba(43,31,76,.90) 0%,rgba(54,31,68,.88) 52%,rgba(66,38,52,.90) 100%);
+  border-color:rgba(255,255,255,.13);
+  box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);
+}
+:root[data-theme="dark"] .post-card .post-text{color:var(--ink)}
+:root[data-theme="dark"] .post-card .muted,
+:root[data-theme="dark"] .post-card .post-actions button{color:#c9c2e4}
+:root[data-theme="dark"] .post-card .comment .bubble,
+:root[data-theme="dark"] .post-card .link-preview,
+:root[data-theme="dark"] .post-card .chip,
+:root[data-theme="dark"] .post-card .attendance-box,
+:root[data-theme="dark"] .post-card .rating-box,
+:root[data-theme="dark"] .post-card .waitlist-box,
+:root[data-theme="dark"] .composer-card .composer-field .rich-input,
+:root[data-theme="dark"] .composer-card .composer-secondary .btn,
+:root[data-theme="dark"] .composer-card .composer-secondary button{
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.12);
+  color:var(--ink);
+}
+:root[data-theme="dark"] .post-card .reaction-btn{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.12);
+}
 </style>
 </head>
 <body>
@@ -3027,7 +3189,7 @@ function postHTML(p){
   var mine=S.me&&p.author_id===S.me.id;
   var open=!!S.openComments["post:"+p.id];
   if(isStoryPost(p))return "";
-  var h='<article class="card" id="post-'+p.id+'"><div class="post-head">'
+  var h='<article class="card post-card" id="post-'+p.id+'"><div class="post-head">'
     +'<button data-action="open-person" data-id="'+(author?author.id:"")+'" style="border:0;background:none;padding:0" aria-label="'+esc(author?author.name:"")+'">'+avatarHTML(author,"m")+'</button>'
     +'<div style="min-width:0"><div class="who">'+esc(author?author.name:"—")+'</div>'
     +'<div class="muted small" style="font-weight:700">'+esc(fmtWhen(p.created_at))+(author&&author.city?' · '+esc(author.city):"")+'</div></div>'
@@ -6392,7 +6554,7 @@ function bingoPostCardHTML(p,room){
   var author=profileById(p.author_id);
   var st=bingoRoomState(p);
   var mine=S.me&&p.author_id===S.me.id;
-  return '<article class="card"><div class="post-head">'
+  return '<article class="card post-card"><div class="post-head">'
     +'<button data-action="open-person" data-id="'+(author?author.id:"")+'" style="border:0;background:none;padding:0" aria-label="'+esc(author?author.name:"")+'">'+avatarHTML(author,"m")+'</button>'
     +'<div style="min-width:0"><div class="who">'+esc(author?author.name:"—")+'</div>'
     +'<div class="muted small" style="font-weight:700">'+esc(fmtWhen(p.created_at))+'</div></div>'
@@ -7353,7 +7515,7 @@ function livePostCardHTML(p,lp){
   var author=profileById(p.author_id);
   var active=liveRoomById(lp.id)||(Date.now()-new Date(p.created_at).getTime()<45*60000?{viewers:0}:null);
   var mine=S.me&&p.author_id===S.me.id;
-  var h='<article class="card"><div class="post-head">'
+  var h='<article class="card post-card"><div class="post-head">'
     +'<button data-action="open-person" data-id="'+(author?author.id:"")+'" style="border:0;background:none;padding:0" aria-label="'+esc(author?author.name:"")+'">'+avatarHTML(author,"m")+'</button>'
     +'<div style="min-width:0"><div class="who">'+esc(author?author.name:"—")+'</div>'
     +'<div class="muted small" style="font-weight:700">'+esc(fmtWhen(p.created_at))+'</div></div>'
@@ -8459,30 +8621,55 @@ function storyPosts(){
       &&new Date(p.created_at).getTime()>limit;
   }).sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at)});
 }
+var STORIES_SEEN_KEY="yoquedoo-stories-seen-v1";
+function storiesSeenMap(){
+  try{return JSON.parse(storageGet(STORIES_SEEN_KEY)||"{}")||{}}catch(e){return{}}
+}
+function markStorySeen(id){
+  if(!id)return;
+  var map=storiesSeenMap(),limit=Date.now()-24*3600000;
+  Object.keys(map).forEach(function(k){if(!(map[k]>limit))delete map[k]});
+  map[id]=Date.now();
+  storageSet(STORIES_SEEN_KEY,JSON.stringify(map));
+}
 function storiesHTML(){
-  var all=storyPosts(),seen={},latest=[];
-  for(var i=all.length-1;i>=0;i--){
-    if(!seen[all[i].author_id]){seen[all[i].author_id]=1;latest.unshift(all[i])}
-  }
+  var all=storyPosts(),byAuthor={},order=[];
+  all.forEach(function(p){
+    if(!byAuthor[p.author_id]){byAuthor[p.author_id]=[];order.push(p.author_id)}
+    byAuthor[p.author_id].push(p);
+  });
+  var seenMap=storiesSeenMap();
+  var groups=order.map(function(uid){
+    var list=byAuthor[uid],latest=list[list.length-1];
+    return {uid:uid,list:list,latest:latest,
+      seen:list.every(function(p){return !!seenMap[p.id]})};
+  });
+  /* sin ver primero (la más reciente delante), vistas al final */
+  groups.sort(function(a,b){
+    if(a.seen!==b.seen)return a.seen?1:-1;
+    return new Date(b.latest.created_at)-new Date(a.latest.created_at);
+  });
+  var mineHas=S.me&&byAuthor[S.me.id]&&byAuthor[S.me.id].length;
   var h='<section class="card stories-card" aria-label="'+esc(t("stories"))+'">'
-    +'<h3 class="section-title" style="margin-bottom:6px">'+ic("camera","sm")+esc(t("stories"))+'</h3>'
     +'<div class="stories-row">'
-    +'<label class="story-item" for="story-file" title="'+esc(t("storyHint"))+'">'
+    +'<label class="story-item mine'+(mineHas?" has-story":"")+'" for="story-file" title="'+esc(t("storyHint"))+'">'
     +'<span class="story-ring">'+avatarHTML(S.me,"l")+'<span class="story-plus">+</span></span>'
     +'<span class="story-name">'+esc(t("yourStory"))+'</span>'
     +'<span class="story-time">24 h</span></label>'
     +'<input type="file" id="story-file" accept="image/*,video/*,.heic,.heif,.avif,.mov,.mkv,.avi,.webm,.mp4,.m4v,.3gp" data-file="story" class="file-hidden" tabindex="-1" aria-hidden="true">';
-  h+=latest.map(function(p){
-    var author=profileById(p.author_id);
-    var left=Math.max(1,Math.round((new Date(p.created_at).getTime()+24*3600000-Date.now())/3600000));
-    var thumb=isVideoUrl(p.photo_url)?avatarHTML(author,"l")
-      :'<img src="'+esc(safeUrl(p.photo_url))+'" alt="">';
-    return '<button type="button" class="story-item" data-action="story-open" data-id="'+p.id+'">'
-      +'<span class="story-ring">'+thumb+'</span>'
+  h+=groups.map(function(g){
+    var author=profileById(g.uid);
+    var left=Math.max(1,Math.round((new Date(g.latest.created_at).getTime()+24*3600000-Date.now())/3600000));
+    var firstUnseen=g.list.filter(function(p){return !seenMap[p.id]})[0]||g.latest;
+    return '<button type="button" class="story-item'+(g.seen?" seen":"")+'" data-action="story-open" data-id="'+firstUnseen.id+'"'
+      +' aria-label="'+esc(author?author.name:"")+' · '+esc(t("stories"))+'">'
+      +'<span class="story-ring">'+avatarHTML(author,"l")
+      +(g.list.length>1?'<span class="story-count">'+g.list.length+'</span>':"")
+      +'</span>'
       +'<span class="story-name">'+esc(author?author.name:"—")+'</span>'
-      +'<span class="story-time">'+esc(t("storyEndsIn"))+' '+left+' '+esc(t("hoursWord"))+'</span></button>';
+      +'<span class="story-time" title="'+esc(t("storyEndsIn"))+' '+left+' '+esc(t("hoursWord"))+'">'+esc(fmtWhen(g.latest.created_at))+'</span></button>';
   }).join("");
-  return h+'</div><p class="muted small" style="font-weight:800;margin-top:6px">'+esc(t("storyHint"))+'</p></section>';
+  return h+'</div></section>';
 }
 function publishStory(file){
   if(!S.me){needLogin();return}
@@ -8902,6 +9089,7 @@ function renderStoryViewer(){
   if(!p){closeStoryViewer();return}
   var author=profileById(p.author_id);
   var mine=S.me&&p.author_id===S.me.id;
+  markStorySeen(p.id);
   var el=document.getElementById("story-viewer");
   if(!el){el=document.createElement("div");el.id="story-viewer";document.body.appendChild(el)}
   el.hidden=false;
@@ -9537,7 +9725,7 @@ postHTML=function(p){
   var author=profileById(p.author_id),act=p.activity_id?activityById(p.activity_id):null;
   var likes=likesOf(p.id),comments=commentsOfPost(p.id),mine=S.me&&p.author_id===S.me.id;
   var open=!!S.openComments["post:"+p.id],rec=recordingMeta(p);
-  var h='<article class="card" id="post-'+p.id+'"><div class="post-head">'
+  var h='<article class="card post-card" id="post-'+p.id+'"><div class="post-head">'
     +'<button data-action="open-person" data-id="'+(author?author.id:"")+'" style="border:0;background:none;padding:0" aria-label="'+esc(author?author.name:"")+'">'+avatarHTML(author,"m")+'</button>'
     +'<div style="min-width:0;flex:1"><div class="who">'+nameHTML(author)+'</div>'
     +'<div class="muted small" style="font-weight:700">'+(author&&isCreatorId(author.id)?esc(t("creator"))+' · ':"")+esc(fmtWhen(p.created_at))+(author&&author.city?' · '+esc(author.city):"")
