@@ -1419,6 +1419,43 @@ body.music-on #mia-btn{bottom:calc(var(--bottom-nav-h) + 108px + max(env(safe-ar
 .direct-screen .modal-head h2{font-size:1.35rem}
 .direct-screen .admin-row{overflow-wrap:anywhere}
 @media(max-width:700px){.direct-screen{padding:16px 14px}}
+
+/* ---------- desplazamiento fluido (31-12-2026, a petición de Pablo) ----------
+   Mismo aspecto aprobado, menos repintado al hacer scroll:
+   fuera el desenfoque tras cada publicación (lo más caro en el móvil),
+   fondo degradado sin fijar, sombras más ligeras, publicaciones fuera
+   de pantalla sin pintar y cabecera/barra en su propia capa. */
+body{background-attachment:scroll}
+:root[data-theme="dark"] body{background-attachment:scroll}
+.post-card,.composer-card{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background:linear-gradient(145deg,rgba(255,240,228,.94) 0%,rgba(255,231,242,.92) 48%,rgba(240,233,255,.94) 100%);
+  box-shadow:0 4px 14px rgba(88,28,135,.10);
+}
+.composer-card{background:linear-gradient(145deg,rgba(255,245,234,.96) 0%,rgba(255,236,245,.95) 52%,rgba(244,238,255,.96) 100%)}
+:root[data-theme="dark"] .post-card,:root[data-theme="dark"] .composer-card{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.20);
+}
+.post-card{content-visibility:auto;contain-intrinsic-size:auto 340px}
+.post-card .post-photo,.post-card .post-gif,.post-card video{box-shadow:0 3px 10px rgba(88,28,135,.10)}
+.post-card .post-gif{aspect-ratio:4/3;width:min(100%,240px);height:auto}
+header.top{box-shadow:0 4px 14px rgba(88,28,135,.22);transform:translateZ(0)}
+.bottom-nav{box-shadow:0 -3px 12px rgba(88,28,135,.16);transform:translateZ(0)}
+#mia-btn{box-shadow:0 6px 16px rgba(90,20,150,.35)}
+.story-ring{box-shadow:0 4px 12px rgba(88,28,135,.22)}
+.creator-stars i{text-shadow:none;will-change:transform,opacity}
+.brand-name{filter:none}
+.brand .logo{filter:none}
+.btn{transition:transform .08s ease,opacity .15s ease}
+.btn:hover{filter:none;opacity:.96}
+.picker-btn:hover{filter:none;opacity:.96}
+.eq i{animation-name:eqb2}
+@keyframes eqb2{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.eq i{height:18px;transform-origin:bottom}
+img.av{content-visibility:auto}
+@media(prefers-reduced-motion:reduce){.creator-stars i{will-change:auto}}
 </style>
 </head>
 <body>
@@ -2919,7 +2956,7 @@ function uploadReelNow(file){
 var AV_COLORS=["#9333ea","#db2777","#ea580c","#059669","#2563eb","#0891b2","#b45309","#dc2626"];
 function avatarHTML(p,size){
   size=size||"m";
-  if(p&&safeUrl(p.avatar_url))return '<img class="av '+size+'" src="'+esc(safeUrl(p.avatar_url))+'" alt="'+esc(p.name||"")+'">';
+  if(p&&safeUrl(p.avatar_url))return '<img class="av '+size+'" src="'+esc(safeUrl(p.avatar_url))+'" alt="'+esc(p.name||"")+'" loading="lazy" decoding="async">';
   var name=(p&&p.name)||"?";
   var initials=name.trim().split(/\s+/).slice(0,2).map(function(w){return w[0]||""}).join("").toUpperCase()||"?";
   var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
@@ -3027,7 +3064,7 @@ function pickerHTML(target){
 function mediaHTML(url,cls){
   var u=safeUrl(url);if(!u)return "";
   if(isVideoUrl(u))return '<video class="'+(cls||"post-gif")+'" src="'+esc(u)+'" autoplay muted loop playsinline controls preload="metadata"></video>';
-  return '<img class="zoomable '+(cls||(isGifUrl(u)?"post-gif":"post-photo"))+'" data-action="photo-view" src="'+esc(u)+'" alt="'+(isGifUrl(u)?"GIF":esc(t("photoViewer")))+'">';
+  return '<img class="zoomable '+(cls||(isGifUrl(u)?"post-gif":"post-photo"))+'" data-action="photo-view" src="'+esc(u)+'" alt="'+(isGifUrl(u)?"GIF":esc(t("photoViewer")))+'" loading="lazy" decoding="async">';
 }
 function pendingGifChip(url,action){
   if(!url)return "";
