@@ -1456,6 +1456,59 @@ header.top{box-shadow:0 4px 14px rgba(88,28,135,.22);transform:translateZ(0)}
 .eq i{height:18px;transform-origin:bottom}
 img.av{content-visibility:auto}
 @media(prefers-reduced-motion:reduce){.creator-stars i{will-change:auto}}
+
+/* ---------- encuadre historias (31-12-2026, Pablo: «no se ve parte») ----------
+   Fila: margen interior y scroll-padding para que el primer/último anillo
+   no quede cortado por el borde; foto del anillo centrada en la cara.
+   Visor: la foto/vídeo de la historia se ve ENTERO dentro de la pantalla
+   (contain con ancho/alto completos), sin recortar lados ni arriba/abajo. */
+.stories-card{overflow:visible}
+.stories-row{padding:8px 6px 10px;scroll-padding-inline:6px}
+.story-item{scroll-snap-align:start;scroll-margin-inline:6px}
+.story-ring{box-sizing:border-box;overflow:visible}
+.story-ring img.av,.story-ring .av{box-sizing:border-box;display:block;object-fit:cover;object-position:center 35%}
+.story-ring .story-plus,.story-ring .story-count{z-index:2}
+#story-viewer{height:100dvh;max-height:100dvh;overflow:hidden}
+.sv-media{flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
+.sv-media img,.sv-media video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;display:block;background:#000}
+
+/* ---------- vídeo historia pantalla completa (31-12-2026, Pablo) ----------
+   Aclaración: al publicar/ver la historia el vídeo se veía solo en parte
+   del tamaño de la pantalla. En vista normal y en pantalla completa el
+   medio ocupa TODO el alto/ancho disponible (100dvh/100vw), centrado y
+   al máximo tamaño posible SIN recorte (object-fit:contain). Lo que sobre
+   por proporción distinta se rellena con el degradado Yoquedoo, sin
+   huecos negros raros. Barra de progreso, cabecera y pie van superpuestos
+   sobre el medio para no robarle altura. */
+#story-viewer{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;
+  background:linear-gradient(160deg,#7c3aed 0%,#c026d3 30%,#ec4899 55%,#fb7185 75%,#f97316 100%);
+  overflow:hidden}
+#story-viewer .sv-media{position:absolute;inset:0;width:100%;height:100%;
+  display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(160deg,#7c3aed 0%,#c026d3 30%,#ec4899 55%,#fb7185 75%,#f97316 100%)}
+#story-viewer .sv-media img,#story-viewer .sv-media video{
+  width:100%;height:100%;max-width:100vw;max-height:100dvh;
+  object-fit:contain;object-position:center center;display:block;background:transparent}
+#story-viewer .sv-progress{position:absolute;top:0;left:0;right:0;z-index:5;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 4px;
+  background:linear-gradient(180deg,rgba(20,5,45,.45),rgba(20,5,45,0))}
+#story-viewer .pv-top{position:absolute;top:18px;left:0;right:0;z-index:5;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 18px;
+  background:linear-gradient(180deg,rgba(20,5,45,.38),rgba(20,5,45,0));
+  text-shadow:0 1px 6px rgba(20,5,45,.65)}
+#story-viewer .sv-foot{position:absolute;left:0;right:0;bottom:58px;z-index:5;
+  padding:22px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(0deg,rgba(20,5,45,.45),rgba(20,5,45,0))}
+#story-viewer .sv-nav{z-index:4;top:84px;bottom:84px;height:auto}
+#story-viewer .sv-progress,#story-viewer .sv-foot{pointer-events:none}
+#story-viewer .sv-foot button,#story-viewer .pv-top button{pointer-events:auto}
+/* pantalla completa nativa del vídeo/foto: entero, centrado, sin recorte */
+#story-viewer .sv-media video:fullscreen,#story-viewer .sv-media img:fullscreen,
+#story-viewer:fullscreen .sv-media video,#story-viewer:fullscreen .sv-media img{
+  width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;
+  object-fit:contain;object-position:center center;background:#000}
+#story-viewer:fullscreen{width:100vw;height:100dvh;background:#000}
+#story-viewer:fullscreen .sv-media{inset:0;width:100vw;height:100dvh;background:#000}
 </style>
 </head>
 <body>
